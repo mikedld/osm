@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import json
 import re
 
 from more_itertools import one
@@ -10,13 +11,12 @@ from impl.common import (
     fetch_html_data,
     fixup_coords,
     format_phonenumber,
-    lookup_gmaps_coords,
     overpass_query,
     write_diff,
 )
 
 
-DATA_URL = "https://mygleba.com/pt/lojas-gleba"
+DATA_URL = "https://mygleba.com/pages/lojas"
 
 REF = "ref"
 
@@ -32,21 +32,22 @@ SCHEDULE_HOURS_MAPPING = {
 
 def fetch_data():
     result_tree = fetch_html_data(DATA_URL)
+    coords = {x["id"]: [x["lat"], x["lng"]] for x in json.loads(result_tree.xpath("//script[@data-stores-json]/text()")[0])}
     result = [
         {
-            "id": el.attrib["id"].removeprefix("gleba-"),
-            "title": one(el.xpath(".//*[@class='lojas_gleba_title']//text()")),
-            "address": el.xpath(".//*[@class='lojas_gleba_text']//text()"),
-            "schedule": [
-                x.strip() for x in el.xpath(".//*[contains(@class, 'lojas_gleba_info_schedule')]//text()") if x.strip()
-            ],
+            "id": el.attrib["data-store-id"].removeprefix("gleba-"),
+            "title": el.attrib["data-name"],
+            "address": el.attrib["data-address"],
+            "schedule": el.attrib["data-hours"].split(" · "),
             "phone": one(
-                y.strip() for x in el.xpath(".//a[starts-with(@href, 'tel:')]/@href") for y in x.removeprefix("tel:").split("/")
+                x.strip()
+                for x in el.xpath(".//div[@class='lojas-map__detail' and contains(./div/svg/@class, 'icon--phone')]//text()")
+                if x.strip()
             ),
-            "coords": lookup_gmaps_coords(el.xpath(".//a[contains(./span/text(), 'Ver mapa')]/@href")[0]),
-            "menu_urls": el.xpath(".//a[contains(./span/text(), 'Cafetaria')]/@href"),
+            "coords": coords[el.attrib["data-store-id"]],
+            "menu_urls": el.xpath(".//a[contains(./text(), 'Ver Menu')]/@href"),
         }
-        for el in result_tree.xpath("//div[@class='lojas_gleba']//div[@class='lojas_gleba_caroussel_outter_wrap']")
+        for el in result_tree.xpath("//article[@class='lojas-map__card']")
     ]
     return result
 
@@ -117,11 +118,12 @@ if __name__ == "__main__":
 
         d["source:contact"] = "website"
 
-        postcode, city = nd["address"][-1].split(" ", maxsplit=1)
-        d["addr:postcode"] = postcode
-        d["addr:city"] = city
+        if m := re.match(r".*\b(\d{4}-\d{3})\s+(.+)", nd["address"]):
+            postcode, city = m[1], m[2]
+            d["addr:postcode"] = postcode
+            d["addr:city"] = city
         if not d["addr:street"] and not d["addr:place"] and not d["addr:suburb"] and not d["addr:housename"]:
-            d["x-dld-addr"] = "; ".join(nd["address"][0:-1])
+            d["x-dld-addr"] = nd["address"]
 
         for key in tags_to_reset:
             if d[key]:
