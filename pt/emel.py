@@ -79,8 +79,8 @@ def fetch_level2_data(data):
     result_tree = fetch_html_data(url)
     main_el = result_tree.xpath("//section[contains(@class, 'main')]")[0]
     info_el = main_el.xpath("./div[contains(@class, 'parqueinfo')]")[0]
-    locations = re.sub(r".*var\s+locations\s*=\s*\[(.+?)\];.*", r"\1", main_el.xpath(".//script/text()")[0], flags=re.DOTALL)
-    if location := locations.split("// [")[0].strip().replace('"', "&quot;").replace("'", '"'):
+    location = re.sub(r".*var\s+locations\s*=\s*\[(.*?)\];.*", r"\1", main_el.xpath(".//script/text()")[0], flags=re.DOTALL)
+    if location:
         address = [x.strip() for x in json.loads(re.sub(r",\s*-\s*(?=\d)", r",-", location))[3:6]]
     else:
         address = [
