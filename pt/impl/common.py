@@ -167,7 +167,7 @@ def fetch_json_data(
 ):
     cache_file = cache_name(url, f"{url}:{params}:{headers}:{data}:{json}").with_suffix(".cache.data.gz")
     if not ENABLE_CACHE or not cache_file.exists():
-        # print(f"Querying URL: {url} {params}")  # noqa: ERA001
+        print(f"Querying URL: {url} {params}")
         common_args = {
             "params": params or {},
             "headers": {**COMMON_HTTP_HEADERS, **(headers or {}), **(var_headers or {})},
@@ -194,7 +194,7 @@ def fetch_json_data(
 def fetch_html_data(url, params=None, *, encoding="utf-8", headers=None):
     cache_file = cache_name(url, f"{url}:{params}:{headers}").with_suffix(".cache.data.gz")
     if not ENABLE_CACHE or not cache_file.exists():
-        # print(f"Querying URL: {url} {params}")  # noqa: ERA001
+        print(f"Querying URL: {url} {params}")
         r = requests.get(
             url, params=params or {}, headers={**COMMON_HTTP_HEADERS, **(headers or {})}, cookies=load_cookies(url), timeout=120
         )
@@ -216,7 +216,7 @@ def overpass_query(query, *, country="PT", center=True):
     full_query = f'[out:json][timeout:300]; area[admin_level=2]["ISO3166-1"="{country}"] -> .country; {query} out {out};'
     cache_file = cache_name(OVERPASS_API_URL, full_query).with_suffix(".cache.overpass.gz")
     if not ENABLE_OVERPASS_CACHE or not cache_file.exists():
-        # print(f"Querying Overpass: {full_query}")  # noqa: ERA001
+        print(f"Querying Overpass: {full_query}")
         r = requests.post(f"{OVERPASS_API_URL}/interpreter", data=full_query, headers=COMMON_HTTP_HEADERS, timeout=300)
         r.raise_for_status()
         result = r.json()["elements"]
