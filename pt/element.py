@@ -96,11 +96,13 @@ if __name__ == "__main__":
 
     new_node_id = -10000
     old_node_ids = {d.data["id"] for d in old_data}
+    seen_public_ids = set()
 
     for nd in new_data:
         public_id = nd["id"].lstrip("0")
-        if not public_id:
+        if not public_id or public_id in seen_public_ids:
             continue
+        seen_public_ids.add(public_id)
         tags_to_reset = set()
 
         d = next((od for od in old_data if od[REF] == public_id), None)
