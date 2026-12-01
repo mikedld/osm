@@ -193,7 +193,7 @@ if __name__ == "__main__":
     old_node_ids = {d.data["id"] for d in old_data}
 
     for nd in new_data:
-        public_id = nd["poicode"]
+        public_id = nd["poicode"].lstrip("0")
         branch = fix_branch(nd["name"])
         tags_to_reset = set()
 
