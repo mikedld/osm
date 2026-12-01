@@ -41,7 +41,7 @@ EARTH_RADIUS = 6378137
 LISBON_TZ = pytz.timezone("Europe/Lisbon")
 
 DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
-PT_ARTICLES = {"e", "a", "à", "o", "de", "do", "da", "dos", "das"}
+PT_ARTICLES = {"e", "a", "à", "o", "ao", "de", "do", "da", "dos", "das"}
 
 POSTCODE_CITIES = {
     "linda a velha": "linda-a-velha",
