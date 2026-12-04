@@ -6,7 +6,7 @@ from urllib.parse import quote_plus, unquote_plus
 from impl.common import DiffDict, distance, fetch_json_data, fixup_coords, opening_weekdays, overpass_query, write_diff
 
 
-DATA_URL = "https://prod-cd.widex.pt/sitecore/api/ssc/WSA-Retail-Feature-ShopFinder-Controllers/ShopFinder/1/GetShopsForBusinessContext"
+DATA_URL = "https://www.widex.pt/api/shops/all/"
 
 REF = "ref"
 
@@ -15,7 +15,6 @@ def fetch_data():
     params = {
         "siteName": "widexPT",
         "take": 8000,
-        "baAvailableShops": "undefined",
         "language": "pt-PT",
     }
     result = fetch_json_data(DATA_URL, params=params)
