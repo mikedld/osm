@@ -171,8 +171,8 @@ if __name__ == "__main__":
     for nd in new_data:
         public_id = nd["id"]
         branch = re.sub(r"^Wells\s+", "", titleize(nd["name"]))
-        is_opt = re.search(r"\b(óp?tica|opt)\b", branch, flags=re.IGNORECASE)
-        branch = re.sub(r"\b(óp?tica|opt)\b", " ", branch, flags=re.IGNORECASE).strip()
+        is_opt = re.search(r"\b([oó]p?tica|opt)\b", branch, flags=re.IGNORECASE)
+        branch = re.sub(r"\b([oó]p?tica|opt)\b", " ", branch, flags=re.IGNORECASE).strip()
         tags_to_reset = set()
 
         d = next((od for od in old_data if od[REF] == public_id), None)
