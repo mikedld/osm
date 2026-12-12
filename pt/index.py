@@ -54,6 +54,7 @@ SCRIPTS = (
     "wells.py",
     "widex.py",
     "worten.py",
+    "zu.py",
 )
 
 
