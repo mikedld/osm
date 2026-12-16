@@ -32,6 +32,7 @@ SCRIPTS = (
     "jysk.py",
     "kidtokid.py",
     "lidl.py",
+    "locky.py",
     "maxmat.py",
     "mcdonalds.py",
     "mercadona.py",
