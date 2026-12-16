@@ -63,11 +63,19 @@ if __name__ == "__main__":
 
     for script in SCRIPTS:
         try:
-            result = run([sys.executable, script], check=False, capture_output=True, cwd=base_dir, text=True, timeout=600)  # noqa: S603
+            print(f"Running script: {script}", flush=True)
+            result = run(
+                [sys.executable, script],
+                check=False,
+                cwd=base_dir,
+                timeout=600,
+            )
             exit_code = result.returncode
-            output = result.stderr
         except TimeoutExpired as e:
             exit_code = "<timeout>"
-            output = "".join(format_exception(e)).rstrip()
+            print("".join(format_exception(e)).rstrip(), file=sys.stderr)
         if exit_code != 0:
-            print(f"---\nScript '{script}' failed with exit code {exit_code}: {output}", file=sys.stderr)
+            print(
+                f"---\nScript '{script}' failed with exit code {exit_code}",
+                file=sys.stderr,
+            )
