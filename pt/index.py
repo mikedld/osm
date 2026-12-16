@@ -37,6 +37,7 @@ SCRIPTS = (
     "mercadona.py",
     # "meusuper.py",
     "minisom.py",
+    "multibanco.py",
     "pingodoce.py",
     "radiopopular.py",
     "recheio.py",
