@@ -445,8 +445,19 @@ def lookup_postcode(postcode):
         return result
 
 
+def write_index():
+    env = Environment(
+        loader=FileSystemLoader([BASE_DIR / "templates", Path(__file__).resolve().parents[2] / "templates"]),
+        autoescape=True,
+    )
+    (BASE_DIR / "index.html").write_text(env.get_template("index.jinja").render(), encoding="utf-8")
+
+
 def write_diff(title, ref, diff, *, html=True, osm=True):
-    env = Environment(loader=FileSystemLoader(BASE_DIR / "templates"), autoescape=True)
+    env = Environment(
+        loader=FileSystemLoader([BASE_DIR / "templates", Path(__file__).resolve().parents[2] / "templates"]),
+        autoescape=True,
+    )
     env.filters["fromisoformat"] = datetime.datetime.fromisoformat
     env.filters["naturaltime"] = naturaltime
     env.filters["lat"] = lambda x: x.lat
