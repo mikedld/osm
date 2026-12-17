@@ -23,6 +23,7 @@ SCRIPTS = (
     "coldwellbanker.py",
     "continente.py",
     "decathlon.py",
+    "edp.py",
     "element.py",
     "emel.py",
     "era.py",
