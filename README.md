@@ -9,3 +9,10 @@ python3 -m http.server 8000 # Serve the results pages
 ```
 
 and navigate to `http://localhost:8000/pt/` in your browser.
+
+To generate just the index page without running validations:
+
+```bash
+poetry run pt/index.py --index-only
+poetry run es/index.py --index-only
+```
