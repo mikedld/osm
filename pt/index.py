@@ -27,6 +27,7 @@ SCRIPTS = (
     "emel.py",
     "era.py",
     "espacocasa.py",
+    "exercito.py",
     "froiz.py",
     "gleba.py",
     "jysk.py",
