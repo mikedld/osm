@@ -48,7 +48,7 @@ POSTCODE_CITIES = {
 }
 
 COMMON_HTTP_HEADERS = {
-    "user-agent": "mikedld-osm/1.0",
+    "user-agent": "Mozilla/5.0 (compatible) Firefox/160.0 mikedld-osm/1.0",
 }
 
 
