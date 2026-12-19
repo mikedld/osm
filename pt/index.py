@@ -22,6 +22,7 @@ SCRIPTS = (
     "chip7.py",
     "coldwellbanker.py",
     "continente.py",
+    "ctt.py",
     "decathlon.py",
     "element.py",
     "emel.py",

@@ -21,7 +21,13 @@ from retrying import retry
 from shapely import voronoi_polygons
 from shapely.geometry import Point, Polygon, shape
 
-from .config import ENABLE_CACHE, ENABLE_GMAPS_CACHE, ENABLE_OVERPASS_CACHE, OVERPASS_API_URL, PROXIES
+from .config import (
+    ENABLE_CACHE,
+    ENABLE_GMAPS_CACHE,
+    ENABLE_OVERPASS_CACHE,
+    OVERPASS_API_URL,
+    PROXIES,
+)
 
 
 try:
@@ -63,7 +69,10 @@ class DiffDict:
         self.old_tags = {}
 
     def diff(self):
-        return [[self.lat, self.lon], {key: [old_value, self[key]] for key, old_value in self.old_tags.items()}]
+        return [
+            [self.lat, self.lon],
+            {key: [old_value, self[key]] for key, old_value in self.old_tags.items()},
+        ]
 
     def revert(self, key):
         if key in self.old_tags:
@@ -170,7 +179,11 @@ def fetch_json_data(
         print(f"Querying URL: {url} {params}")
         common_args = {
             "params": params or {},
-            "headers": {**COMMON_HTTP_HEADERS, **(headers or {}), **(var_headers or {})},
+            "headers": {
+                **COMMON_HTTP_HEADERS,
+                **(headers or {}),
+                **(var_headers or {}),
+            },
             "proxies": PROXIES,
             "verify": verify_cert,
             "cookies": load_cookies(url),
@@ -191,13 +204,23 @@ def fetch_json_data(
     return json_loads(result)
 
 
-def fetch_html_data(url, params=None, *, encoding="utf-8", headers=None):
-    cache_file = cache_name(url, f"{url}:{params}:{headers}").with_suffix(".cache.data.gz")
+def fetch_html_data(url, params=None, *, encoding="utf-8", headers=None, data=None, method="GET"):
+    method = method.upper()
+    if not method.strip():
+        msg = "HTTP method must not be empty"
+        raise ValueError(msg)
+    cache_key = f"{method}:{url}:{params}:{headers}"
+    if data is not None:
+        cache_key += f":{data}"
+    cache_file = cache_name(url, cache_key).with_suffix(".cache.data.gz")
     if not ENABLE_CACHE or not cache_file.exists():
         print(f"Querying URL: {url} {params}")
-        r = requests.get(
-            url, params=params or {}, headers={**COMMON_HTTP_HEADERS, **(headers or {})}, cookies=load_cookies(url), timeout=120
-        )
+        common_args = {
+            "params": params or {},
+            "headers": {**COMMON_HTTP_HEADERS, **(headers or {})},
+            "cookies": load_cookies(url),
+        }
+        r = requests.request(method, url, **common_args, data=data, timeout=120)
         r.raise_for_status()
         result = r.content
         if ENABLE_CACHE:
@@ -217,7 +240,12 @@ def overpass_query(query, *, country="PT", center=True):
     cache_file = cache_name(OVERPASS_API_URL, full_query).with_suffix(".cache.overpass.gz")
     if not ENABLE_OVERPASS_CACHE or not cache_file.exists():
         print(f"Querying Overpass: {full_query}")
-        r = requests.post(f"{OVERPASS_API_URL}/interpreter", data=full_query, headers=COMMON_HTTP_HEADERS, timeout=300)
+        r = requests.post(
+            f"{OVERPASS_API_URL}/interpreter",
+            data=full_query,
+            headers=COMMON_HTTP_HEADERS,
+            timeout=300,
+        )
         r.raise_for_status()
         result = r.json()["elements"]
         if ENABLE_OVERPASS_CACHE:
@@ -229,7 +257,7 @@ def overpass_query(query, *, country="PT", center=True):
 
 def titleize(name):
     return "".join(
-        word if word in PT_ARTICLES else (word.upper() if re.fullmatch(r"[ivxlcdm]{2,}", word) else word.capitalize())
+        (word if word in PT_ARTICLES else (word.upper() if re.fullmatch(r"[ivxlcdm]{2,}", word) else word.capitalize()))
         for word in re.split(r"\b", name.lower())
     )
 
@@ -309,7 +337,11 @@ def circle(center, radius, *, edges=32, bearing=0, direction=1):
 
 def label_point(g):
     pts = {Point(p) for e in voronoi_polygons(g, only_edges=True).geoms for p in e.coords if g.contains(Point(p))}
-    pmax = max(pts, default=None, key=lambda p: min(p.distance(g.exterior), min(p.distance(g.interiors), default=360)))
+    pmax = max(
+        pts,
+        default=None,
+        key=lambda p: min(p.distance(g.exterior), min(p.distance(g.interiors), default=360)),
+    )
     if pmax is None:
         pmax = g.centroid
     return (pmax.x, pmax.y)
@@ -340,7 +372,11 @@ def cover_polygon(g, radius, query):
 
             odd = int((rp[1] - bounds[1]) / lat_step) % 2 != 0
             for lat in frange(bounds[1] - lat_offset, bounds[3] + lat_step, lat_step):
-                for lon in frange(bounds[0] - lon_offset + (0 if odd else lon_step / 2), bounds[2] + lon_step, lon_step):
+                for lon in frange(
+                    bounds[0] - lon_offset + (0 if odd else lon_step / 2),
+                    bounds[2] + lon_step,
+                    lon_step,
+                ):
                     c = [lon, lat]
                     if not circle(c, radius).intersects(g):
                         continue
@@ -361,7 +397,7 @@ def opening_weekdays(days: list[str]):
     for _k, g in itertools.groupby(enumerate(real_days), lambda x: x[0] - x[1]):
         g = list(g)
         ranges.append((g[0][1], g[-1][1]))
-    ranges = [DAYS[a] if a == b else (f"{DAYS[a]},{DAYS[b]}" if a == b - 1 else f"{DAYS[a]}-{DAYS[b]}") for a, b in ranges]
+    ranges = [(DAYS[a] if a == b else (f"{DAYS[a]},{DAYS[b]}" if a == b - 1 else f"{DAYS[a]}-{DAYS[b]}")) for a, b in ranges]
     if ph:
         ranges.append("PH")
     return ",".join(ranges)
@@ -587,7 +623,12 @@ def normalize_facebook(v):
     if "/" in v.strip("/ ") and not v.startswith("http"):
         v = f"https://{v}"
     parts = urlparse(v)
-    if parts.netloc.removeprefix("www.").lower() in ("facebook.com", "facebook.pt", "m.facebook.com", "pt-pt.facebook.com"):
+    if parts.netloc.removeprefix("www.").lower() in (
+        "facebook.com",
+        "facebook.pt",
+        "m.facebook.com",
+        "pt-pt.facebook.com",
+    ):
         path_parts = parts.path.strip("/").split("/")
         if len(path_parts) == 1:
             v = unquote(path_parts[0])
@@ -643,7 +684,7 @@ def normalize_linkedin(v, *, companies=None):
     if parts.netloc.removeprefix("www.").lower() in ("linkedin.com", "pt.linkedin.com"):
         path_parts = parts.path.strip("/").split("/")
         if len(path_parts) >= 2 and path_parts[0] == "company":
-            if handle := companies.get(path_parts[1]) if re.fullmatch(r"[0-9]+", path_parts[1]) else path_parts[1]:
+            if handle := (companies.get(path_parts[1]) if re.fullmatch(r"[0-9]+", path_parts[1]) else path_parts[1]):
                 v = f"https://www.linkedin.com/company/{handle}/"
             else:
                 v = ""
