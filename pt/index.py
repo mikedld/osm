@@ -20,6 +20,7 @@ SCRIPTS = (
     "century21.py",
     "cgd.py",
     "chip7.py",
+    "citv.py",
     "coldwellbanker.py",
     "continente.py",
     "decathlon.py",
