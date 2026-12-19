@@ -43,6 +43,7 @@ SCRIPTS = (
     "remax.py",
     "roady.py",
     "santander.py",
+    "seccoes_de_voto.py",
     "solinca.py",
     "spar.py",
     "staples.py",
